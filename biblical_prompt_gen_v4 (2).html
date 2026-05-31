@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --parch:#f7ead4;--parch2:#eedcb0;--parch3:#d9c080;
+  --ink:#1c0e00;--ink2:#4a3010;--ink3:#7a5c30;
+  --gold:#c8891e;--gold2:#e6aa38;--gold3:#a06010;
+  --ruby:#7a1010;--ruby2:#b02020;
+  --blue:#1a3060;--cream:#fdf4e0;
+  --img-accent:#2a5a8a;--img-light:#e8f2fa;
+}
+body{background:#0e0800;background-image:radial-gradient(ellipse at 30% 20%,rgba(180,120,20,.12) 0%,transparent 55%),radial-gradient(ellipse at 70% 80%,rgba(100,20,20,.1) 0%,transparent 55%);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 14px 60px;font-family:'Cormorant Garamond',serif;}
+.wrap{width:100%;max-width:860px;position:relative;}
+
+/* HEADER */
+.hdr{text-align:center;padding:32px 10px 24px;}
+.hdr-line{height:1px;background:linear-gradient(to right,transparent,var(--gold2),transparent);margin:10px auto;max-width:480px;}
+.hdr-line.thick{height:2px;}
+.orn{font-family:'IM Fell English',serif;color:var(--gold2);font-size:20px;letter-spacing:18px;opacity:.85;display:block;margin:0 0 6px;animation:glow 4s ease-in-out infinite;}
+@keyframes glow{0%,100%{opacity:.75;color:var(--gold);}50%{opacity:1;color:var(--gold2);}}
+.hdr-title{font-family:'Cinzel Decorative',serif;font-size:clamp(17px,4vw,32px);font-weight:700;color:var(--gold2);letter-spacing:2px;text-shadow:0 0 40px rgba(230,170,56,.4),0 2px 4px rgba(0,0,0,.9);line-height:1.25;margin:8px 0;}
+.hdr-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:var(--parch3);letter-spacing:1.5px;margin-top:4px;}
+.verse-banner{font-family:'IM Fell English',serif;font-style:italic;font-size:13px;color:var(--ink2);background:linear-gradient(135deg,var(--parch),var(--parch2));border:1px solid var(--parch3);border-left:3px solid var(--gold);padding:9px 16px;margin:12px auto 0;max-width:540px;border-radius:2px;text-align:center;}
+
+/* CARD */
+.card{background:linear-gradient(160deg,var(--cream) 0%,var(--parch) 45%,var(--parch2) 100%);border:1px solid var(--parch3);border-radius:4px;box-shadow:0 0 0 3px rgba(200,137,30,.13),0 0 0 7px rgba(200,137,30,.06),0 20px 60px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.5);padding:30px 30px 26px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background-image:radial-gradient(circle at 8% 92%,rgba(139,96,16,.07) 0%,transparent 45%),radial-gradient(circle at 92% 8%,rgba(139,26,26,.05) 0%,transparent 45%);pointer-events:none;}
+
+/* LIMIT */
+.limit-box{background:rgba(26,15,0,.06);border:1px solid var(--parch3);border-radius:3px;padding:13px 16px;margin-bottom:22px;}
+.limit-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;}
+.lbl{font-family:'Cinzel',serif;font-size:10px;font-weight:600;color:var(--ink2);letter-spacing:2px;text-transform:uppercase;}
+.lcnt{font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:var(--gold3);}
+.lcnt.warn{color:#b06010;}.lcnt.out{color:var(--ruby2);}
+.bar-track{height:7px;background:rgba(26,15,0,.14);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;transition:width .6s ease,background .3s;background:linear-gradient(to right,var(--gold3),var(--gold2));}
+.bar-fill.warn{background:linear-gradient(to right,#a04010,#e06020);}
+.bar-fill.out{background:linear-gradient(to right,var(--ruby),var(--ruby2));width:100%!important;}
+.renew{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12px;color:var(--ink3);font-style:italic;}
+.tmr{font-family:'Cinzel',serif;font-style:normal;font-weight:700;color:var(--gold3);background:rgba(200,137,30,.1);padding:1px 9px;border-radius:2px;border:1px solid rgba(200,137,30,.22);font-size:11.5px;}
+/* Rate limit mini bar */
+.rl-row{display:flex;align-items:center;gap:8px;margin-top:6px;}
+.rl-lbl{font-size:11px;color:var(--ink3);font-style:italic;min-width:120px;}
+.rl-track{flex:1;height:4px;background:rgba(26,15,0,.12);border-radius:2px;overflow:hidden;}
+.rl-fill{height:100%;border-radius:2px;background:linear-gradient(to right,#1a6a3a,#38b86a);transition:width 1s linear;}
+.rl-fill.busy{background:linear-gradient(to right,#a04010,#e06020);}
+.rl-fill.full{background:linear-gradient(to right,var(--ruby),var(--ruby2));}
+.rl-cnt{font-family:'Cinzel',serif;font-size:10px;font-weight:700;color:var(--ink3);min-width:40px;text-align:right;}
+
+/* TYPE TOGGLE */
+.type-toggle{display:flex;gap:0;margin-bottom:22px;border:1px solid var(--parch3);border-radius:3px;overflow:hidden;}
+.type-btn{flex:1;padding:11px 8px;background:transparent;border:none;font-family:'Cinzel',serif;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--ink3);cursor:pointer;transition:all .2s;border-right:1px solid var(--parch3);}
+.type-btn:last-child{border-right:none;}
+.type-btn.active{background:linear-gradient(135deg,var(--gold3),var(--gold));color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);}
+.type-btn.active.img-mode{background:linear-gradient(135deg,var(--img-accent),#3a7ab0);color:#fff;}
+
+/* DIVIDER */
+.sdiv{display:flex;align-items:center;gap:12px;margin:18px 0 12px;}
+.sdiv::before,.sdiv::after{content:'';flex:1;height:1px;background:linear-gradient(to right,transparent,var(--parch3));}
+.sdiv::after{background:linear-gradient(to left,transparent,var(--parch3));}
+.stitle{font-family:'Cinzel',serif;font-size:10px;font-weight:600;color:var(--ink3);letter-spacing:3px;text-transform:uppercase;white-space:nowrap;}
+
+/* FIELDS */
+.flbl{font-family:'Cinzel',serif;font-size:10px;font-weight:600;color:var(--ink2);letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:5px;}
+.idea-ta{width:100%;min-height:100px;background:rgba(255,255,255,.6);border:1px solid var(--parch3);border-radius:3px;padding:12px 14px;font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--ink);resize:vertical;transition:border-color .2s,box-shadow .2s;box-shadow:inset 0 2px 5px rgba(26,15,0,.05);line-height:1.6;}
+.idea-ta::placeholder{color:var(--ink3);font-style:italic;font-size:14px;}
+.idea-ta:focus{outline:none;border-color:var(--gold);box-shadow:inset 0 2px 5px rgba(26,15,0,.05),0 0 0 3px rgba(200,137,30,.14);}
+.idea-ta:disabled,.sel:disabled,.chk-pill:has(input:disabled){opacity:.5;cursor:not-allowed;}
+
+/* GRIDS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px;}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-top:12px;}
+@media(max-width:620px){.grid3{grid-template-columns:1fr 1fr;}.grid4{grid-template-columns:1fr 1fr;}}
+@media(max-width:420px){.grid2,.grid3,.grid4{grid-template-columns:1fr;}}
+.fgroup{display:flex;flex-direction:column;}
+
+.sel{width:100%;background:rgba(255,255,255,.6);border:1px solid var(--parch3);border-radius:3px;padding:8px 30px 8px 11px;font-family:'Cormorant Garamond',serif;font-size:14.5px;color:var(--ink);cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237a5c30'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:rgba(255,255,255,.6);}
+.sel:focus{outline:none;border-color:var(--gold);}
+.sel option[value=""]{color:var(--ink3);font-style:italic;}
+
+/* PILLS */
+.checks-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;}
+.chk-pill{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.5);border:1px solid var(--parch3);border-radius:20px;padding:4px 11px;cursor:pointer;transition:all .2s;font-family:'Cinzel',serif;font-size:9.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink2);user-select:none;}
+.chk-pill:hover{border-color:var(--gold);background:rgba(200,137,30,.1);}
+.chk-pill input{display:none;}
+.chk-pill.active{background:rgba(200,137,30,.15);border-color:var(--gold);color:var(--gold3);}
+.chk-pill.active::before{content:'✦ ';}
+/* Image mode pills */
+.img-mode .chk-pill.active{background:rgba(42,90,138,.15);border-color:var(--img-accent);color:var(--img-accent);}
+
+/* RANGE */
+.range-wrap{margin-top:4px;}
+.range-row{display:flex;align-items:center;gap:8px;}
+.range-row input[type=range]{flex:1;accent-color:var(--gold);height:4px;}
+.range-val{font-family:'Cinzel',serif;font-size:12px;font-weight:700;color:var(--gold3);min-width:24px;text-align:right;}
+.range-labels{display:flex;justify-content:space-between;font-size:9.5px;color:var(--ink3);font-style:italic;margin-top:2px;}
+
+/* BUTTON */
+.gen-btn{width:100%;margin-top:20px;padding:15px 32px;background:linear-gradient(135deg,var(--gold3) 0%,var(--gold) 50%,var(--gold3) 100%);background-size:200% 100%;border:1px solid var(--gold2);border-radius:3px;font-family:'Cinzel',serif;font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--ink);cursor:pointer;position:relative;overflow:hidden;transition:all .3s;box-shadow:0 4px 20px rgba(200,137,30,.3),inset 0 1px 0 rgba(255,255,255,.3);}
+.gen-btn::before{content:'';position:absolute;top:-50%;left:-60%;width:40%;height:200%;background:rgba(255,255,255,.22);transform:skewX(-20deg);transition:left .5s;}
+.gen-btn:hover::before{left:120%;}
+.gen-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 30px rgba(200,137,30,.45);}
+.gen-btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;}
+.gen-btn.loading{cursor:wait;background:linear-gradient(135deg,#6b4a10,#9b6a20);}
+.gen-btn.img-mode{background:linear-gradient(135deg,#1a4a7a,var(--img-accent),#1a4a7a);color:#fff;border-color:#5a9ad0;}
+.gen-btn.img-mode:hover:not(:disabled){box-shadow:0 8px 30px rgba(42,90,138,.45);}
+
+/* RESULT */
+.result-sec{margin-top:24px;display:none;}
+.result-sec.vis{display:block;animation:fadeIn .5s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.scroll-box{background:rgba(26,15,0,.05);border:1px solid var(--parch3);border-left:4px solid var(--gold);border-radius:2px;padding:18px 16px;position:relative;box-shadow:inset 0 2px 8px rgba(26,15,0,.05);}
+.scroll-box.img-box{border-left-color:var(--img-accent);}
+.scroll-box::before{content:attr(data-label);position:absolute;top:-10px;left:16px;background:var(--parch);padding:0 8px;font-family:'Cinzel',serif;font-size:9px;font-weight:700;letter-spacing:3px;color:var(--gold3);}
+.scroll-box.img-box::before{color:var(--img-accent);}
+.result-txt{font-family:'Cormorant Garamond',serif;font-size:15.5px;line-height:1.8;color:var(--ink2);white-space:pre-wrap;}
+.act-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.act-btn{padding:7px 15px;background:transparent;border:1px solid var(--parch3);border-radius:2px;font-family:'Cinzel',serif;font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--ink2);cursor:pointer;transition:all .2s;}
+.act-btn:hover{background:rgba(200,137,30,.1);border-color:var(--gold);color:var(--gold3);}
+.act-btn.done{border-color:var(--gold);color:var(--gold3);background:rgba(200,137,30,.1);}
+
+/* ERROR */
+.err{background:rgba(122,16,16,.07);border:1px solid rgba(122,16,16,.25);border-left:4px solid var(--ruby);border-radius:2px;padding:11px 14px;margin-top:12px;font-style:italic;font-size:14.5px;color:var(--ruby);display:none;word-break:break-word;}
+.err.vis{display:block;}
+/* Rate limit waiting */
+.waiting-box{background:rgba(200,137,30,.08);border:1px solid rgba(200,137,30,.3);border-left:4px solid var(--gold);border-radius:2px;padding:10px 14px;margin-top:10px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;color:var(--gold3);display:none;text-align:center;}
+.waiting-box.vis{display:block;}
+
+/* DEPLETED */
+.dep-notice{text-align:center;padding:20px;display:none;}
+.dep-notice.vis{display:block;}
+.dep-title{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--ink);letter-spacing:2px;margin-bottom:8px;}
+.dep-txt{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14px;color:var(--ink3);line-height:1.6;}
+.big-tmr{font-family:'Cinzel',serif;font-style:normal;font-size:22px;font-weight:700;color:var(--gold3);display:block;margin:10px 0;letter-spacing:4px;}
+
+/* HISTORY */
+.hist-sec{margin-top:26px;}
+.hist-item{background:rgba(255,255,255,.3);border:1px solid rgba(210,180,100,.4);border-radius:3px;padding:11px 13px;margin-bottom:7px;cursor:pointer;transition:all .2s;}
+.hist-item:hover{background:rgba(255,255,255,.5);border-color:var(--gold);transform:translateX(3px);}
+.hist-idea{font-family:'Cinzel',serif;font-size:9.5px;font-weight:600;color:var(--ink3);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;}
+.hist-prev{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:var(--ink2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.badge{display:inline-block;font-family:'Cinzel',serif;font-size:8px;font-weight:700;padding:2px 7px;border-radius:10px;letter-spacing:1px;margin-left:6px;vertical-align:middle;}
+.badge.vid{background:rgba(200,137,30,.15);color:var(--gold3);border:1px solid rgba(200,137,30,.3);}
+.badge.img{background:rgba(42,90,138,.15);color:var(--img-accent);border:1px solid rgba(42,90,138,.3);}
+
+/* FOOTER */
+.footer{text-align:center;margin-top:30px;padding:16px;}
+.foot-div{height:1px;background:linear-gradient(to right,transparent,rgba(200,137,30,.3),transparent);margin-bottom:12px;max-width:280px;margin-left:auto;margin-right:auto;}
+.foot-txt{font-family:'IM Fell English',serif;font-style:italic;font-size:12px;color:rgba(245,220,170,.35);letter-spacing:1px;}
+
+.loading-dots::after{content:'';display:inline-block;animation:dots 1.4s steps(4,end) infinite;}
+@keyframes dots{0%,20%{content:'';}40%{content:'.';}60%{content:'..';}80%,100%{content:'...'}}
+
+/* IMG mode accent overrides */
+body.img-active .sdiv .stitle{color:var(--img-accent);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <span class="orn">✦ ✦ ✦</span>
+  <div class="hdr-line thick"></div>
+  <h1 class="hdr-title">Біблійний Генератор Промптів</h1>
+  <p class="hdr-sub">Для відео та зображень про Слово Боже</p>
+  <div class="hdr-line"></div>
+  <div class="verse-banner">«Слово Боже живе і діяльне, гостріше від усякого меча обосторонного» — Євреїв 4:12</div>
+</div>
+
+<div class="card">
+
+  <!-- API KEY -->
+  <div class="limit-box" id="keyBox">
+    <div class="limit-top">
+      <span class="lbl">✦ Gemini API Ключ</span>
+      <span id="keyStatus" style="font-family:'Cinzel',serif;font-size:11px;color:var(--ink3);">не вказано</span>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:6px;">
+      <input id="keyIn" type="password" placeholder="AIza..." autocomplete="off"
+        style="flex:1;background:rgba(255,255,255,.6);border:1px solid var(--parch3);border-radius:3px;padding:7px 11px;font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--ink);outline:none;"
+        oninput="saveKey()">
+      <button onclick="toggleKeyVis()" style="padding:7px 11px;background:transparent;border:1px solid var(--parch3);border-radius:3px;font-size:12px;cursor:pointer;color:var(--ink3);">👁</button>
+    </div>
+    <div style="margin-top:6px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--ink3);">
+      Безкоштовний ключ: <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--gold3);">aistudio.google.com/apikey</a> → Create API key
+    </div>
+  </div>
+
+  <!-- LIMIT -->
+  <div class="limit-box" style="margin-top:10px;">
+    <div class="limit-top">
+      <span class="lbl">✦ Денний Ліміт (Gemini 2.0 Flash)</span>
+      <span class="lcnt" id="lcnt">500 / 500</span>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="barFill" style="width:100%"></div></div>
+    <div class="renew"><span>Оновлення через:</span><span class="tmr" id="renewTmr">...</span></div>
+  </div>
+
+  <!-- TYPE TOGGLE -->
+  <div class="type-toggle">
+    <button class="type-btn active" id="btnVideo" onclick="setMode('video')">🎬 Промпт для Відео</button>
+    <button class="type-btn" id="btnImage" onclick="setMode('image')">🖼 Промпт для Зображення</button>
+  </div>
+
+  <!-- IDEA -->
+  <div class="sdiv"><span class="stitle" id="ideaTitle">✦ Ваша Ідея для Відео ✦</span></div>
+  <label class="flbl" for="ideaIn">Опишіть тему або сюжет</label>
+  <textarea class="idea-ta" id="ideaIn" rows="4" placeholder="Наприклад: притча про блудного сина — як Бог приймає грішника з каяттям..."></textarea>
+
+  <!-- ВІРШ + КНИГА -->
+  <div class="grid2" style="margin-top:14px;">
+    <div class="fgroup">
+      <label class="flbl">Біблійний Вірш (необов'язково)</label>
+      <input class="idea-ta" id="verseIn" style="min-height:auto;padding:8px 12px;font-size:14.5px;" placeholder="Наприклад: Іван 3:16">
+    </div>
+    <div class="fgroup">
+      <label class="flbl">Тестамент / Епоха</label>
+      <select class="sel" id="testamentSel">
+        <option value="">— AI вирішить сам —</option>
+        <option value="old">Старий Заповіт</option>
+        <option value="new">Новий Заповіт</option>
+        <option value="psalms">Псалми / Поезія</option>
+        <option value="wisdom">Книги Мудрості</option>
+        <option value="prophecy">Пророки</option>
+        <option value="torah">Тора / П'ятикнижжя</option>
+        <option value="gospel">Євангелія</option>
+        <option value="epistles">Послання Апостолів</option>
+        <option value="acts">Діяння Апостолів</option>
+        <option value="revelation">Об'явлення</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ВІДЕО-СПЕЦИФІЧНІ ПОЛЯ -->
+  <div id="videoFields">
+    <div class="grid3" style="margin-top:12px;">
+      <div class="fgroup">
+        <label class="flbl">Стиль Відео</label>
+        <select class="sel" id="styleSel">
+          <option value="">— AI вирішить —</option>
+          <option value="dramatic">Драматичний / Епічний</option>
+          <option value="gentle">Ніжний / Надихаючий</option>
+          <option value="documentary">Документальний</option>
+          <option value="storytelling">Розповідний</option>
+          <option value="worship">Хвалебний / Поклоніння</option>
+          <option value="teaching">Навчальний / Проповідь</option>
+          <option value="cinematic">Кінематографічний</option>
+          <option value="abstract">Абстрактний / Символічний</option>
+          <option value="animated">Анімований / Ілюстрований</option>
+          <option value="lyric_video">Ліричне Відео (текст)</option>
+          <option value="sermon_clip">Кліп для Проповіді</option>
+          <option value="testimony">Свідоцтво / Реальна Історія</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label class="flbl">Тривалість</label>
+        <select class="sel" id="durSel">
+          <option value="">— AI вирішить —</option>
+          <option value="15s">15 сек (Stories)</option>
+          <option value="30s">30 сек (Reels)</option>
+          <option value="60s">1 хвилина</option>
+          <option value="3min">3 хвилини</option>
+          <option value="5min">5 хвилин</option>
+          <option value="10min">10 хвилин</option>
+          <option value="20min">20 хвилин</option>
+          <option value="long">Довге (45+ хв)</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label class="flbl">Платформа</label>
+        <select class="sel" id="platformSel">
+          <option value="">— AI вирішить —</option>
+          <option value="youtube">YouTube (16:9)</option>
+          <option value="reels">Instagram / TikTok (9:16)</option>
+          <option value="facebook">Facebook Video</option>
+          <option value="projector">Проектор / Церква</option>
+          <option value="shorts">YouTube Shorts</option>
+          <option value="podcast_visual">Подкаст (відео фон)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid3" style="margin-top:12px;">
+      <div class="fgroup">
+        <label class="flbl">Рух Камери</label>
+        <select class="sel" id="camSel">
+          <option value="">— AI вирішить —</option>
+          <option value="cinematic_mix">Кінематографічний Мікс</option>
+          <option value="slow_reveal">Повільне Відкриття</option>
+          <option value="aerial">Аеро / Дрон</option>
+          <option value="close_up">Крупні Плани</option>
+          <option value="timelapse">Таймлапс</option>
+          <option value="handheld">Від Руки</option>
+          <option value="static">Статичний / Медитативний</option>
+          <option value="dolly">Dolly / Слайдер</option>
+          <option value="orbit">Орбітальний</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label class="flbl">Стиль Музики</label>
+        <select class="sel" id="musicSel">
+          <option value="">— AI вирішить —</option>
+          <option value="orchestral">Оркестровий</option>
+          <option value="choir">Хор / Спів</option>
+          <option value="ambient">Ембієнт</option>
+          <option value="acoustic">Акустична Гітара</option>
+          <option value="piano">Фортепіано</option>
+          <option value="worship_band">Хвалебний Гурт</option>
+          <option value="traditional">Церковний Орган</option>
+          <option value="epic">Епічний (Hans Zimmer)</option>
+          <option value="folk">Народний / Етнічний</option>
+          <option value="silence">Без Музики / Тиша</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label class="flbl">Темп / Монтаж</label>
+        <select class="sel" id="paceSel">
+          <option value="">— AI вирішить —</option>
+          <option value="very_slow">Дуже Повільний / Медитативний</option>
+          <option value="slow">Повільний / Споглядальний</option>
+          <option value="moderate">Помірний</option>
+          <option value="dynamic">Динамічний</option>
+          <option value="fast">Швидкий / Енергійний</option>
+          <option value="mixed">Змінний (повільний → швидкий)</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <label class="flbl">Елементи Відео</label>
+      <div class="checks-row" id="videoExtras">
+        <label class="chk-pill"><input type="checkbox" value="text_overlays"> Текстові Написи</label>
+        <label class="chk-pill active"><input type="checkbox" value="bible_quotes" checked> Біблійні Цитати</label>
+        <label class="chk-pill"><input type="checkbox" value="narrator"> Голос Оповідача</label>
+        <label class="chk-pill"><input type="checkbox" value="slow_motion"> Слоу-моушн</label>
+        <label class="chk-pill"><input type="checkbox" value="nature_broll"> Б-Ролл Природи</label>
+        <label class="chk-pill"><input type="checkbox" value="people"> Люди / Обличчя</label>
+        <label class="chk-pill"><input type="checkbox" value="symbols"> Біблійні Символи</label>
+        <label class="chk-pill"><input type="checkbox" value="particles"> Частинки / Ефекти</label>
+        <label class="chk-pill"><input type="checkbox" value="historical"> Історичні Сцени</label>
+        <label class="chk-pill"><input type="checkbox" value="maps"> Карти Святої Землі</label>
+        <label class="chk-pill"><input type="checkbox" value="subtitles"> Субтитри</label>
+        <label class="chk-pill"><input type="checkbox" value="interview"> Інтерв'ю / Свідоцтво</label>
+        <label class="chk-pill"><input type="checkbox" value="worship_footage"> Хвалебне Зібрання</label>
+        <label class="chk-pill"><input type="checkbox" value="broll_city"> Б-Ролл Міста</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЗОБРАЖЕННЯ-СПЕЦИФІЧНІ ПОЛЯ -->
+  <div id="imageFields" style="display:none;">
+    <div class="grid3" style="margin-top:12px;">
+      <div class="fgroup">
+        <label class="flbl">Стиль Зображення</label>
+        <select class="sel" id="imgStyleSel">
+          <option value="">— AI вирішить —</option>
+          <option value="photorealistic">Фотореалістичний</option>
+          <option value="oil_painting">Олійний Живопис</option>
+          <option value="watercolor">Акварель</option>
+          <option value="icon_orthodox">Православна Ікона</option>
+          <option value="icon_byzantine">Візантійська Ікона</option>
+          <option value="medieval_illuminated">Середньовічний Рукопис</option>
+          <option value="renaissance">Ренесанс (Da Vinci стиль)</option>
+          <option value="baroque">Бароко (Rembrandt стиль)</option>
+          <option value="digital_art">Цифрове Мистецтво</option>
+          <option value="concept_art">Концепт Арт</option>
+          <option value="illustration">Ілюстрація / Книжкова</option>
+          <option value="mosaic">Мозаїка</option>
+          <option value="stained_glass">Вітраж</option>
+          <option value="engraving">Гравюра / Офорт</option>
+          <option value="minimalist">Мінімалістичний</option>
+          <option value="cinematic_photo">Кінематографічна Фото</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label class="flbl">Формат / Пропорції</label>
+        <select class="sel" id="aspectSel">
+          <option value="">— AI вирішить —</option>
+          <option value="16:9">16:9 (YouTube / Фон)</option>
+          <option value="9:16">9:16 (Stories / Reels)</option>
+          <option value="1:1">1:1 (Квадрат / Instagram)</option>
+          <option value="4:5">4:5 (Instagram Portrait)</option>
+          <option value="3:4">3:4 (Портретний)</option>
+          <option value="2:3">2:3 (Книжна Обкладинка)</option>
+          <option value="panoramic">Панорамний (21:9)</option>
+          <option value="A4">A4 (Листівка / Друк)</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label class="flbl">Ціль Зображення</label>
+        <select class="sel" id="imgPurposeSel">
+          <option value="">— AI вирішить —</option>
+          <option value="thumbnail">Мініатюра для Відео</option>
+          <option value="social_post">Публікація в Соцмережах</option>
+          <option value="wallpaper">Заставка / Шпалери</option>
+          <option value="church_banner">Банер Церкви</option>
+          <option value="sermon_slide">Слайд Проповіді</option>
+          <option value="book_cover">Обкладинка Книги</option>
+          <option value="card">Листівка / Вітання</option>
+          <option value="print">Для Друку / Плакат</option>
+          <option value="avatar">Аватар / Профіль</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px;">
+      <div class="fgroup">
+        <label class="flbl">Композиція</label>
+        <select class="sel" id="compSel">
+          <option value="">— AI вирішить —</option>
+          <option value="rule_of_thirds">Правило Третин</option>
+          <option value="centered">По Центру / Симетрія</option>
+          <option value="golden_ratio">Золотий Перетин</option>
+          <option value="leading_lines">Лінії що Ведуть Погляд</option>
+          <option value="silhouette">Силует</option>
+          <option value="frame_in_frame">Рамка у Рамці</option>
+          <option value="birds_eye">З Висоти Пташиного Польоту</option>
+          <option value="worms_eye">З Рівня Землі (Знизу)</option>
+          <option value="portrait">Портрет / Погруддя</option>
+          <option value="full_scene">Повна Сцена</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label class="flbl">Деталізація / Якість</label>
+        <select class="sel" id="qualitySel">
+          <option value="">— AI вирішить —</option>
+          <option value="ultra_detailed">Ультра Деталізована</option>
+          <option value="highly_detailed">Висока Деталізація</option>
+          <option value="moderate">Помірна</option>
+          <option value="painterly_loose">Вільна / Мальована</option>
+          <option value="minimalist_clean">Чиста / Мінімалістична</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <label class="flbl">Елементи Зображення</label>
+      <div class="checks-row" id="imageExtras">
+        <label class="chk-pill"><input type="checkbox" value="verse_text"> Текст Вірша</label>
+        <label class="chk-pill active"><input type="checkbox" value="heavenly_light" checked> Небесне Світло</label>
+        <label class="chk-pill"><input type="checkbox" value="landscape"> Пейзаж</label>
+        <label class="chk-pill"><input type="checkbox" value="figures"> Біблійні Постаті</label>
+        <label class="chk-pill"><input type="checkbox" value="animals"> Тварини (агнець, голуб)</label>
+        <label class="chk-pill"><input type="checkbox" value="architecture"> Архітектура</label>
+        <label class="chk-pill"><input type="checkbox" value="gold_details"> Золоті Деталі</label>
+        <label class="chk-pill"><input type="checkbox" value="clouds_heaven"> Хмари / Небо</label>
+        <label class="chk-pill"><input type="checkbox" value="water"> Вода / Море / Річка</label>
+        <label class="chk-pill"><input type="checkbox" value="fire_light"> Вогонь / Полум'я</label>
+        <label class="chk-pill"><input type="checkbox" value="floral"> Квіти / Рослини</label>
+        <label class="chk-pill"><input type="checkbox" value="stars"> Зорі / Всесвіт</label>
+        <label class="chk-pill"><input type="checkbox" value="scroll"> Сувій / Книга</label>
+        <label class="chk-pill"><input type="checkbox" value="border_ornament"> Орнаментальна Рамка</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- СПІЛЬНІ ПОЛЯ (завжди видимі) -->
+  <div class="sdiv" style="margin-top:16px;"><span class="stitle">✦ Візуальний Стиль ✦</span></div>
+  <div class="grid4">
+    <div class="fgroup">
+      <label class="flbl">Кольорова Палітра</label>
+      <select class="sel" id="colorSel">
+        <option value="">— AI вирішить —</option>
+        <option value="golden">Золота / Небесна</option>
+        <option value="dark_epic">Темна / Епічна</option>
+        <option value="warm">Тепла / Пісочна</option>
+        <option value="blue_holy">Синя / Свята</option>
+        <option value="green_life">Зелена / Природа</option>
+        <option value="fire">Вогненна / Пурпурна</option>
+        <option value="bw">Чорно-Біла</option>
+        <option value="sepia">Сепія / Вінтаж</option>
+        <option value="pastel">Пастельна / Ніжна</option>
+        <option value="jewel">Самоцвіти / Насичена</option>
+        <option value="earth">Землисті / Охра</option>
+        <option value="monochrome_gold">Монохром + Золото</option>
+      </select>
+    </div>
+    <div class="fgroup">
+      <label class="flbl">Освітлення</label>
+      <select class="sel" id="lightSel">
+        <option value="">— AI вирішить —</option>
+        <option value="divine_rays">Божественні Промені</option>
+        <option value="golden_hour">Золота Година</option>
+        <option value="dramatic">Драматичне / Контрасне</option>
+        <option value="candlelight">Свічне</option>
+        <option value="sunrise">Схід Сонця</option>
+        <option value="sunset">Захід Сонця</option>
+        <option value="moonlight">Місячне Сяйво</option>
+        <option value="stormy">Бурхливе / Хмарне</option>
+        <option value="ethereal">Ефірне / М'яке</option>
+        <option value="backlit">Контражур</option>
+        <option value="studio">Студійне / Чисте</option>
+      </select>
+    </div>
+    <div class="fgroup">
+      <label class="flbl">Локація</label>
+      <select class="sel" id="locSel">
+        <option value="">— AI вирішить —</option>
+        <option value="holy_land">Свята Земля / Єрусалим</option>
+        <option value="desert">Пустеля / Синай</option>
+        <option value="galilee">Галілейське Море</option>
+        <option value="temple">Храм Соломона</option>
+        <option value="heaven">Небо / Хмари</option>
+        <option value="garden">Сад / Гефсиманія</option>
+        <option value="mountain">Гора (Синай / Оливна)</option>
+        <option value="nature">Природа / Поля / Ліс</option>
+        <option value="cave">Печера / Хліб</option>
+        <option value="sea">Море / Берег</option>
+        <option value="city_ancient">Стародавнє Місто</option>
+        <option value="city_modern">Сучасне Місто</option>
+        <option value="synagogue">Синагога / Церква</option>
+        <option value="abstract">Абстрактний Простір</option>
+      </select>
+    </div>
+    <div class="fgroup">
+      <label class="flbl">Аудиторія</label>
+      <select class="sel" id="audSel">
+        <option value="">— AI вирішить —</option>
+        <option value="general">Загальна</option>
+        <option value="youth">Молодь / Підлітки</option>
+        <option value="children">Діти</option>
+        <option value="adults">Дорослі Вірники</option>
+        <option value="seekers">В Пошуку Віри</option>
+        <option value="pastors">Пастори / Служителі</option>
+        <option value="elderly">Похилий Вік</option>
+        <option value="international">Міжнародна</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ІНТЕНСИВНІСТЬ + ДОВЖИНА -->
+  <div class="grid2" style="margin-top:12px;">
+    <div class="fgroup">
+      <label class="flbl">Емоційна Інтенсивність</label>
+      <div class="range-wrap">
+        <div class="range-row">
+          <input type="range" min="1" max="10" value="7" id="intensityRange" step="1">
+          <span class="range-val" id="intensityVal">7</span>
+        </div>
+        <div class="range-labels"><span>Спокійний</span><span>Потужний</span></div>
+      </div>
+    </div>
+    <div class="fgroup">
+      <label class="flbl">Довжина Промпту</label>
+      <select class="sel" id="lenSel">
+        <option value="short">Короткий (~200 слів)</option>
+        <option value="medium" selected>Середній (~400 слів)</option>
+        <option value="long">Детальний (~700 слів)</option>
+        <option value="ultra">Повний (~1000 слів)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- КНОПКА -->
+  <button class="gen-btn" id="genBtn" onclick="generate()">🎬 ЗГЕНЕРУВАТИ ПРОМПТ ДЛЯ ВІДЕО</button>
+
+  <!-- WAITING -->
+  <div class="waiting-box" id="waitBox">⏳ Ліміт хвилини — очікування <span id="waitSec">...</span> сек...</div>
+
+  <!-- DEPLETED -->
+  <div class="dep-notice" id="depNotice">
+    <div class="dep-title">Денний Ліміт Вичерпано</div>
+    <div class="dep-txt">«Терплячим очікуванням нашим, здобудемо душі наші» (Лк 21:19)<br>
+    <span class="big-tmr" id="bigTmr">00:00:00</span>до оновлення</div>
+  </div>
+
+  <!-- ERROR -->
+  <div class="err" id="errBox"></div>
+
+  <!-- RESULT -->
+  <div class="result-sec" id="resultSec">
+    <div class="sdiv" style="margin-top:4px;"><span class="stitle" id="resultTitle">✦ Готовий Промпт ✦</span></div>
+    <div class="scroll-box" id="scrollBox" data-label="✦ PROMPT ✦"><div class="result-txt" id="resultTxt"></div></div>
+    <div class="act-row">
+      <button class="act-btn" id="copyBtn" onclick="copyP()">✦ Скопіювати</button>
+      <button class="act-btn" onclick="clearR()">✦ Новий Запит</button>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="hist-sec" id="histSec" style="display:none;">
+    <div class="sdiv"><span class="stitle">✦ Попередні Промпти ✦</span></div>
+    <div id="histList"></div>
+    <button class="act-btn" style="font-size:8.5px;opacity:.5;" onclick="clearHist()">Очистити Історію</button>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="foot-div"></div>
+  <p class="foot-txt">«Все можу через Христа, що мені силу дає» — Фил. 4:13</p>
+</div>
+</div>
+
+<script>
+const DAILY_LIMIT = 500;
+const SK = 'bib_gen_v3';
+const MODEL = 'gemini-2.0-flash';
+
+let currentMode = 'video';
+let isGenerating = false;
+
+function gs(){try{const r=localStorage.getItem(SK);return r?JSON.parse(r):null;}catch{return null;}}
+function ss(s){try{localStorage.setItem(SK,JSON.stringify(s));}catch{}}
+function midnight(){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);return m.getTime();}
+function initS(){const s=gs(),now=Date.now();if(!s||now>=s.resetAt){const f={used:0,resetAt:midnight(),history:s?s.history||[]:[]};ss(f);return f;}return s;}
+let state = initS();
+
+function getApiKey(){return localStorage.getItem('bib_gemini_key')||'';}
+function saveKey(){
+  const v=document.getElementById('keyIn').value.trim();
+  if(v)localStorage.setItem('bib_gemini_key',v);
+  else localStorage.removeItem('bib_gemini_key');
+  updateKeyStatus();
+}
+function toggleKeyVis(){
+  const el=document.getElementById('keyIn');
+  el.type=el.type==='password'?'text':'password';
+}
+function updateKeyStatus(){
+  const k=getApiKey();
+  const s=document.getElementById('keyStatus');
+  if(k){s.textContent='✦ збережено';s.style.color='var(--gold3)';}
+  else{s.textContent='не вказано';s.style.color='var(--ruby2)';}
+  document.getElementById('genBtn').disabled=!k||(DAILY_LIMIT-state.used<=0);
+}
+// Load saved key on start
+window.addEventListener('DOMContentLoaded',()=>{
+  const k=getApiKey();
+  if(k)document.getElementById('keyIn').value=k;
+  updateKeyStatus();
+});
+
+// Pills init for both groups
+document.querySelectorAll('.chk-pill input').forEach(cb=>{
+  const pill=cb.closest('.chk-pill');
+  if(cb.checked)pill.classList.add('active');
+  cb.addEventListener('change',()=>pill.classList.toggle('active',cb.checked));
+});
+
+document.getElementById('intensityRange').addEventListener('input',function(){
+  document.getElementById('intensityVal').textContent=this.value;
+});
+
+function setMode(m){
+  currentMode=m;
+  const isImg=(m==='image');
+  document.getElementById('btnVideo').className='type-btn'+(isImg?'':' active');
+  document.getElementById('btnImage').className='type-btn'+(isImg?' active img-mode':'');
+  document.getElementById('videoFields').style.display=isImg?'none':'block';
+  document.getElementById('imageFields').style.display=isImg?'block':'none';
+  document.getElementById('ideaTitle').textContent=isImg?'✦ Ваша Ідея для Зображення ✦':'✦ Ваша Ідея для Відео ✦';
+  document.getElementById('ideaIn').placeholder=isImg
+    ?'Наприклад: сцена Благовіщення — Марія отримує звістку від архангела Гавриїла...'
+    :'Наприклад: притча про блудного сина — як Бог приймає грішника з каяттям...';
+  const btn=document.getElementById('genBtn');
+  if(isImg){btn.textContent='🖼 ЗГЕНЕРУВАТИ ПРОМПТ ДЛЯ ЗОБРАЖЕННЯ';btn.classList.add('img-mode');}
+  else{btn.textContent='🎬 ЗГЕНЕРУВАТИ ПРОМПТ ДЛЯ ВІДЕО';btn.classList.remove('img-mode');}
+  document.getElementById('scrollBox').className='scroll-box'+(isImg?' img-box':'');
+  document.getElementById('scrollBox').setAttribute('data-label',isImg?'✦ IMAGE PROMPT ✦':'✦ VIDEO PROMPT ✦');
+}
+
+
+function updateUI(){
+  const rem=DAILY_LIMIT-state.used,pct=Math.max(0,(rem/DAILY_LIMIT)*100);
+  const c=document.getElementById('lcnt'),b=document.getElementById('barFill');
+  const btn=document.getElementById('genBtn'),dep=document.getElementById('depNotice');
+  c.textContent=rem+' / '+DAILY_LIMIT;
+  if(rem<=0){c.className='lcnt out';b.className='bar-fill out';btn.disabled=true;dep.classList.add('vis');}
+  else if(rem<=50){c.className='lcnt warn';b.className='bar-fill warn';b.style.width=pct+'%';dep.classList.remove('vis');}
+  else{c.className='lcnt';b.className='bar-fill';b.style.width=pct+'%';dep.classList.remove('vis');}
+}
+
+function fmt(ms){if(ms<=0)return'00:00:00';const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sc=s%60;return[h,m,sc].map(v=>String(v).padStart(2,'0')).join(':');}
+function tick(){
+  const diff=state.resetAt-Date.now();
+  if(diff<=0){state=initS();updateUI();updateHist();return;}
+  const f=fmt(diff);
+  document.getElementById('renewTmr').textContent=f;
+  const b=document.getElementById('bigTmr');if(b)b.textContent=f;
+  updateUI();
+}
+setInterval(tick,1000);tick();updateUI();
+
+function getVal(id){const el=document.getElementById(id);return el?el.value:'';}
+function getChecked(containerId){return Array.from(document.querySelectorAll('#'+containerId+' input:checked')).map(c=>c.value);}
+
+async function generate(){
+  if(isGenerating)return;
+  const idea=document.getElementById('ideaIn').value.trim();
+  if(!idea){showErr('Будь ласка, опишіть ідею.');return;}
+  const API_KEY=getApiKey();
+  if(!API_KEY){showErr('Вкажіть Gemini API ключ вгорі сторінки.');updateKeyStatus();return;}
+  if(DAILY_LIMIT-state.used<=0){showErr('Денний ліміт вичерпано.');return;}
+
+  const btn=document.getElementById('genBtn');
+  document.getElementById('errBox').classList.remove('vis');
+  isGenerating=true;
+  btn.disabled=true;btn.classList.add('loading');
+  const origTxt=btn.textContent;
+  btn.innerHTML='<span class="loading-dots">✦ Молитва до ШІ</span>';
+
+  const verse=getVal('verseIn');
+  const testament=getVal('testamentSel');
+  const color=getVal('colorSel');
+  const light=getVal('lightSel');
+  const loc=getVal('locSel');
+  const aud=getVal('audSel');
+  const intensity=getVal('intensityRange');
+  const length=getVal('lenSel');
+  const isImg=(currentMode==='image');
+  const lenMap={short:'~200 words',medium:'~400 words',long:'~700 words',ultra:'~1000 words, exhaustively detailed'};
+
+  let systemPrompt='';
+  let userMsg='';
+
+  if(isImg){
+    const imgStyle=getVal('imgStyleSel');
+    const aspect=getVal('aspectSel');
+    const purpose=getVal('imgPurposeSel');
+    const comp=getVal('compSel');
+    const quality=getVal('qualitySel');
+    const extras=getChecked('imageExtras');
+    const extraMap={verse_text:'include scripture verse text as part of the composition',heavenly_light:'heavenly divine light rays',landscape:'sweeping landscape background',figures:'biblical figures/people',animals:'biblical animals (lamb, dove, etc.)',architecture:'sacred architecture',gold_details:'intricate gold details and ornamental elements',clouds_heaven:'dramatic sky, clouds, heavenly atmosphere',water:'water — sea, river, or rain',fire_light:'fire or glowing light',floral:'floral and botanical elements',stars:'stars and cosmic elements',scroll:'ancient scroll or open Bible',border_ornament:'decorative ornamental border frame'};
+    const extrasDesc=extras.map(e=>extraMap[e]).filter(Boolean).join('; ');
+    systemPrompt=`You are a world-class biblical digital art prompt engineer creating prompts for AI image generators (Midjourney, DALL-E, Stable Diffusion, Adobe Firefly, Leonardo AI). Create a complete, professional English image prompt with clearly labeled sections: 1. SUBJECT & SCENE 2. ART STYLE 3. COMPOSITION 4. LIGHTING & ATMOSPHERE 5. COLOR PALETTE 6. DETAILS & TEXTURE 7. TECHNICAL SPECS 8. NEGATIVE PROMPTS (after "AVOID:"). Write ONLY the prompt. No introductions or markdown.`;
+    userMsg=`Biblical image idea: ${idea}\n${imgStyle?'Art style: '+imgStyle:''}${aspect?'\nAspect ratio: '+aspect:''}${purpose?'\nPurpose: '+purpose:''}${comp?'\nComposition: '+comp:''}${quality?'\nDetail level: '+quality:''}${color?'\nColor palette: '+color:''}${light?'\nLighting: '+light:''}${loc?'\nLocation: '+loc:''}${aud?'\nAudience: '+aud:''}${testament?'\nBiblical era: '+testament:''}${verse?'\nBible reference: '+verse:''}${extrasDesc?'\nInclude: '+extrasDesc:''}\nEmotional intensity: ${intensity}/10. Output length: ${lenMap[length]||'~400 words'}`;
+  } else {
+    const style=getVal('styleSel');
+    const dur=getVal('durSel');
+    const platform=getVal('platformSel');
+    const cam=getVal('camSel');
+    const music=getVal('musicSel');
+    const pace=getVal('paceSel');
+    const extras=getChecked('videoExtras');
+    const extMap={text_overlays:'on-screen text overlays',bible_quotes:'animated Bible verse quotations',narrator:'powerful voiceover narration',slow_motion:'slow-motion sequences',nature_broll:'nature B-roll footage',people:'close-up human faces showing emotion',symbols:'biblical symbols (dove, lamb, bread, water)',particles:'light particles and visual effects',historical:'historical biblical period scenes',maps:'animated maps of the Holy Land',subtitles:'subtitles/captions',interview:'interview or testimony segments',worship_footage:'worship gathering footage',broll_city:'urban city B-roll'};
+    const extrasDesc=extras.map(e=>extMap[e]).filter(Boolean).join('; ');
+    systemPrompt=`You are a world-class biblical video content creator and AI prompt engineer for Christian ministry. Create detailed, professional, publication-ready English video prompts for AI video generation tools (Sora, Runway, Pika, Kling). Create a complete structured video prompt with sections: 1. CONCEPT & NARRATIVE 2. VISUAL STYLE 3. SCENES (numbered, with timecodes) 4. CINEMATOGRAPHY 5. COLOR GRADING 6. LIGHTING 7. MUSIC & SOUND 8. TEXT & GRAPHICS 9. TECHNICAL SPECS. Write ONLY the prompt. No introductions or markdown.`;
+    userMsg=`Biblical video idea: ${idea}\n${style?'Video style: '+style:''}${dur?'\nDuration: '+dur:''}${platform?'\nPlatform: '+platform:''}${cam?'\nCamera: '+cam:''}${music?'\nMusic: '+music:''}${pace?'\nPace: '+pace:''}${color?'\nColor palette: '+color:''}${light?'\nLighting: '+light:''}${loc?'\nLocation: '+loc:''}${aud?'\nAudience: '+aud:''}${testament?'\nBiblical era: '+testament:''}${verse?'\nBible reference: '+verse:''}${extrasDesc?'\nInclude: '+extrasDesc:''}\nEmotional intensity: ${intensity}/10. Output length: ${lenMap[length]||'~400 words'}`;
+  }
+
+  try{
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        contents:[{parts:[{text:systemPrompt+'\n\n'+userMsg}]}],
+        generationConfig:{temperature:0.82,maxOutputTokens:1500}
+      })
+    });
+    if(r.status===429){showErr('Перевищено ліміт хвилини (15 запитів/хв). Зачекайте трохи і спробуйте знову.');return;}
+    if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error?.message||'API помилка: '+r.status);}
+    const d=await r.json();
+    const txt=d.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    if(!txt)throw new Error('Порожня відповідь від API');
+
+    state.used++;
+    state.history.unshift({idea:idea.substring(0,80),prompt:txt,type:currentMode,at:Date.now()});
+    if(state.history.length>30)state.history=state.history.slice(0,30);
+    ss(state);
+    showResult(txt);updateUI();updateHist();
+  }catch(e){
+    if(e.message&&(e.message.includes('quota')||e.message.includes('RESOURCE_EXHAUSTED'))){
+      showErr('Квота вичерпана. Перевірте billing на aistudio.google.com');
+    } else {
+      showErr('Помилка: '+e.message);
+    }
+  }finally{
+    isGenerating=false;
+    btn.disabled=!getApiKey()||(DAILY_LIMIT-state.used<=0);
+    btn.classList.remove('loading');
+    btn.textContent=origTxt;
+    document.getElementById('waitBox').classList.remove('vis');
+  }
+}
+
+
+function showResult(t){
+  const s=document.getElementById('resultSec'),tx=document.getElementById('resultTxt');
+  tx.textContent=t;s.classList.add('vis');
+  s.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function showErr(m){const b=document.getElementById('errBox');b.textContent='✦ '+m;b.classList.add('vis');setTimeout(()=>b.classList.remove('vis'),9000);}
+function clearR(){document.getElementById('resultSec').classList.remove('vis');document.getElementById('ideaIn').value='';document.getElementById('ideaIn').focus();}
+function copyP(){
+  const t=document.getElementById('resultTxt').textContent;
+  navigator.clipboard.writeText(t).then(()=>{
+    const b=document.getElementById('copyBtn');b.textContent='✦ Скопійовано!';b.classList.add('done');
+    setTimeout(()=>{b.textContent='✦ Скопіювати';b.classList.remove('done');},2500);
+  });
+}
+function clearHist(){state.history=[];ss(state);updateHist();}
+function updateHist(){
+  const sec=document.getElementById('histSec'),list=document.getElementById('histList');
+  if(!state.history||state.history.length===0){sec.style.display='none';return;}
+  sec.style.display='block';
+  list.innerHTML=state.history.slice(0,6).map((it,i)=>
+    `<div class="hist-item" onclick="loadHist(${i})">
+      <div class="hist-idea">✦ ${it.idea}<span class="badge ${it.type==='image'?'img':'vid'}">${it.type==='image'?'ЗОБРАЖЕННЯ':'ВІДЕО'}</span></div>
+      <div class="hist-prev">${it.prompt.substring(0,160)}...</div>
+    </div>`
+  ).join('');
+}
+function loadHist(i){const it=state.history[i];if(!it)return;showResult(it.prompt);document.getElementById('ideaIn').value=it.idea;if(it.type)setMode(it.type);}
+
+updateHist();
+</script>
+</body>
+</html>
